@@ -1,0 +1,24 @@
+{
+  ".url": {
+    "wordrain.APPLICATION": {
+      "title": "单词雨",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "microApp": true,
+      "port": "",
+      "protocol": "http",
+      "gatewaySocket": "app.sock",
+      "gatewayPrefix": "/app/wordrain",
+      "url": "/app/wordrain/",
+      "width": 1200,
+      "height": 820,
+      "control": {
+        "accessPerm": "editable",
+        "portPerm": "hidden",
+        "pathPerm": "hidden",
+        "fullUrlPerm": "hidden"
+      },
+      "allUsers": true
+    }
+  }
+}

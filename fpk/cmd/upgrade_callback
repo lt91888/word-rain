@@ -1,0 +1,4 @@
+#!/bin/sh
+#
+# 升级后执行。只记日志不阻断（同 install_callback 的铁律）。
+exit 0

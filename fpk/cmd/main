@@ -1,0 +1,139 @@
+#!/bin/sh
+# 单词雨 · Word Rain — 飞牛 fnOS 生命周期脚本
+#
+# 注意：飞牛应用中心用 /bin/sh（dash）执行本目录下的脚本，不是 bash。
+# 因此全文只用 POSIX 语法：不嵌套参数展开、不用 [[ ]]、不用数组、不用 source。
+
+LOG_FILE="${TRIM_PKGVAR:-/tmp}/wordrain-app.log"
+PID_FILE="${TRIM_PKGVAR:-/tmp}/wordrain-app.pid"
+
+# 飞牛 nodejs 运行时（由 manifest 的 install_dep_apps 安装）
+export PATH=/var/apps/nodejs_v22/target/bin:$PATH
+
+SOCKET_PATH="${TRIM_APPDEST}/app.sock"
+GATEWAY_PREFIX="/app/wordrain"
+GATEWAY_SOCKET="app.sock"
+
+log_msg() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "${LOG_FILE}"
+}
+
+check_process() {
+    # $1 = pid
+    [ -n "$1" ] && kill -0 "$1" 2>/dev/null
+}
+
+status_app() {
+    if [ -f "${PID_FILE}" ]; then
+        pid="$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')"
+        if check_process "${pid}"; then
+            return 0
+        fi
+        rm -f "${PID_FILE}"
+    fi
+    return 1
+}
+
+start_app() {
+    if status_app; then
+        log_msg "already running, skip start"
+        return 0
+    fi
+
+    if [ -z "${TRIM_APPDEST}" ]; then
+        log_msg "ERROR: TRIM_APPDEST is not set, cannot locate app directory"
+        if [ -n "${TRIM_TEMP_LOGFILE}" ]; then
+            echo "TRIM_APPDEST 未设置，无法定位应用目录" > "${TRIM_TEMP_LOGFILE}"
+        fi
+        return 1
+    fi
+
+    if ! command -v node >/dev/null 2>&1; then
+        log_msg "ERROR: node not found, nodejs_v22 dependency missing"
+        if [ -n "${TRIM_TEMP_LOGFILE}" ]; then
+            echo "未找到 node 运行时，请确认已安装 nodejs_v22 依赖应用" > "${TRIM_TEMP_LOGFILE}"
+        fi
+        return 1
+    fi
+
+    log_msg "starting: node ${TRIM_APPDEST}/server/server.js"
+    GATEWAY_PREFIX="${GATEWAY_PREFIX}" GATEWAY_SOCKET="${GATEWAY_SOCKET}" \
+        node "${TRIM_APPDEST}/server/server.js" >> "${LOG_FILE}" 2>&1 &
+
+    node_pid=$!
+    printf "%s" "${node_pid}" > "${PID_FILE}"
+    log_msg "node pid=${node_pid}"
+
+    # 等待 socket 文件出现（最多 10 秒）
+    count=0
+    while [ ! -S "${SOCKET_PATH}" ] && [ "${count}" -lt 10 ]; do
+        sleep 1
+        count=$((count + 1))
+        if ! check_process "${node_pid}"; then
+            log_msg "ERROR: node exited before creating socket, see ${LOG_FILE}"
+            rm -f "${PID_FILE}"
+            if [ -n "${TRIM_TEMP_LOGFILE}" ]; then
+                echo "单词雨服务启动失败，详见 ${LOG_FILE}" > "${TRIM_TEMP_LOGFILE}"
+            fi
+            return 1
+        fi
+    done
+
+    if [ -S "${SOCKET_PATH}" ]; then
+        log_msg "socket ready: ${SOCKET_PATH}"
+    else
+        log_msg "WARN: socket not created within 10s, gateway may return Not Found"
+    fi
+
+    return 0
+}
+
+stop_app() {
+    log_msg "stopping..."
+
+    if [ -f "${PID_FILE}" ]; then
+        pid="$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')"
+        if check_process "${pid}"; then
+            log_msg "send TERM to pid=${pid}"
+            kill -TERM "${pid}" 2>/dev/null
+
+            count=0
+            while check_process "${pid}" && [ "${count}" -lt 10 ]; do
+                sleep 1
+                count=$((count + 1))
+            done
+
+            if check_process "${pid}"; then
+                log_msg "still alive, send KILL to pid=${pid}"
+                kill -KILL "${pid}" 2>/dev/null
+                sleep 1
+            fi
+        fi
+        rm -f "${PID_FILE}"
+    fi
+
+    # 进程退出后 socket 也要清掉，否则下次启动 listen 会 EADDRINUSE
+    rm -f "${SOCKET_PATH}"
+    return 0
+}
+
+case "$1" in
+    start)
+        start_app
+        ;;
+    stop)
+        stop_app
+        ;;
+    status)
+        if status_app; then
+            exit 0
+        fi
+        exit 3
+        ;;
+    *)
+        if [ -n "${TRIM_TEMP_LOGFILE}" ]; then
+            echo "未知命令: $1" > "${TRIM_TEMP_LOGFILE}"
+        fi
+        exit 1
+        ;;
+esac

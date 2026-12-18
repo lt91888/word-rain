@@ -1,0 +1,13 @@
+# 打包产物
+*.fpk
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python 缓存（make_icon.py 等工具脚本）
+__pycache__/
+*.pyc

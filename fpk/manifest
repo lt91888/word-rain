@@ -1,0 +1,17 @@
+appname               = wordrain
+version               = 1.0.2
+display_name          = 单词雨
+desc                  = <h3>单词雨 · Word Rain</h3><p>单词从屏幕上方落下，你用键盘把它拼写"击落"——一款纯本地运行的英语单词打字练习小游戏。</p><p><b>核心玩法：</b><br/>★ 单词随机下落，速度随本局时间逐渐加快（慢/中/快三档）<br/>★ 盲打拼写命中后冻结 5 秒，展示音标、中文释义并自动朗读<br/>★ 落地未消的单词堆积在底部，满 10 个结束本局并结算<br/>★ 本机 Top 10 排行榜，可暂停、可主动结束</p><p><b>词库：</b>四级 7508 词 / 六级 5651 词 / 托福 13477 词，共 26636 词，全部内嵌；也支持导入自定义词库 JSON。</p><p><b>隐私：</b>完全离线，零后端、零网络请求、无账号、无广告、无内购，成绩只存在本机浏览器。适合给孩子做英语启蒙，也适合自己碎片时间背单词。</p>
+platform              = all
+source                = thirdparty
+maintainer            = 小雨点
+maintainer_url        = https://github.com/lt91888
+distributor           = 无惧陌路
+os_min_version        = 1.1.3100
+install_dep_apps      = nodejs_v22
+desktop_uidir         = ui
+desktop_applaunchname = wordrain.APPLICATION
+ctl_stop              = true
+checkport             = false
+disable_authorization_path = true
+changelog             = 1.0.1:打开方式改为新标签页（微应用），修复部分环境里内嵌窗口无声音的问题；两侧留白加上「无惧陌路」公众号二维码与极客向中英箴言轮播。|1.0.0:首个版本。三套内置词库（四级/六级/托福，共 26636 词）、三档下落速度、拼写命中冻结展示音标与释义并自动发音、地面积压 10 个结束、本机 Top 10 排行榜、暂停与主动结束、自定义词库导入。
