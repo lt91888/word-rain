@@ -47,7 +47,7 @@
 
 ## 在飞牛 fnOS 上安装
 
-从 [Releases](../../releases) 下载 `wordrain.fpk`，打开「应用中心 → 手动安装」选它。
+从 [Releases](https://github.com/lt91888/word-rain/releases) 下载 `wordrain.fpk`，打开「应用中心 → 手动安装」选它。
 
 装完桌面会出现「单词雨」图标，点开是**浏览器新标签页**（不是内嵌窗口——内嵌 iframe 里浏览器会掐掉语音合成，答对就没声了）。
 
